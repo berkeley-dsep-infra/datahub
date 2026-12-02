@@ -63,6 +63,28 @@ prometheus:
       static_configs:
         - targets:
           - nfsserver-01:9100
+    - job_name: jupyterhub
+      metrics_path: /hub/metrics
+      authorization:
+        type: Bearer
+        credentials_file: /etc/hub-metrics/token
+      kubernetes_sd_configs:
+        - role: endpoints
+      relabel_configs:
+        - source_labels: [__meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+          regex: hub;hub
+          action: keep
+        - action: labelmap
+          regex: __meta_kubernetes_service_label_(.+)
+        - source_labels: [__meta_kubernetes_namespace]
+          action: replace
+          target_label: namespace
+        - source_labels: [__meta_kubernetes_service_name]
+          action: replace
+          target_label: service
+        - source_labels: [__meta_kubernetes_pod_node_name]
+          action: replace
+          target_label: node
   networkPolicy:
     enabled: true
   alertmanager:
@@ -104,6 +126,12 @@ prometheus:
     podLabels:
       # For HTTP access to the hub, to scrape metrics
       hub.jupyter.org/network-access-hub: 'true'
+    extraSecretMounts:
+      - name: hub-metrics-token
+        mountPath: /etc/hub-metrics
+        subPath: ""
+        secretName: hub-metrics-token
+        readOnly: true
     persistentVolume:
       size: 1000Gi
       storageClass: ssd
@@ -454,9 +482,9 @@ grafana:
                     refId: A
                     instant: true
                     expr: |
-                      max by (namespace) (count_over_time(up{job="kubernetes-service-endpoints", service="hub", namespace=~".*-prod"}[1h]))
+                      max by (namespace) (count_over_time(up{job="jupyterhub", service="hub", namespace=~".*-prod"}[1h]))
                       unless on (namespace)
-                      max by (namespace) (up{job="kubernetes-service-endpoints", service="hub", namespace=~".*-prod"} == 1)
+                      max by (namespace) (up{job="jupyterhub", service="hub", namespace=~".*-prod"} == 1)
                 - refId: B
                   datasourceUid: __expr__
                   model:

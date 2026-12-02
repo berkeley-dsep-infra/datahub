@@ -212,6 +212,9 @@ jupyterhub:
   hub:
     # The default of 64 is way too low for us
     concurrentSpawnLimit: 200
+    service:
+      annotations:
+        prometheus.io/scrape: "false"
     loadRoles:
       # Should use this, not hub.config.JupyterHub.load_roles - that will
       # override any existing load_roles set by z2jh
@@ -222,6 +225,11 @@ jupyterhub:
         # use the main datahub for auth
           - access:services
           - self
+      prometheus:
+        scopes:
+          - read:metrics
+        services:
+          - prometheus
 
     config:
       Pagination:
@@ -232,7 +240,7 @@ jupyterhub:
         authenticator_class: canvasoauthenticator.CanvasOAuthenticator
         # Allow unauthenticated prometheus requests
         # Otherwise our prometheus server can't get to these
-        authenticate_prometheus: false
+        authenticate_prometheus: true
       Authenticator:
         enable_auth_state: true
         manage_groups: true
