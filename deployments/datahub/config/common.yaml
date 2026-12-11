@@ -279,6 +279,11 @@ jupyterhub:
         ## See issue https://github.com/berkeley-dsep-infra/datahub/issues/8643 for details.
         mem_limit: 2G
         mem_guarantee: 2G
+      course::1560708:
+        ## Course Name: Legal Studies 123 Data, Prediction, and Law Bcourses ID: 1560708 End Date: 05/22/2027
+        ## See issue https://github.com/berkeley-dsep-infra/datahub/issues/8657 for details.
+        mem_limit: 4G
+        mem_guarantee: 4G
     bcourses_shared:
       2026-fall:
         - "course::1555939"
